@@ -4,7 +4,7 @@ import time
 import random
 import os
 import asyncio
-from typing import Callable
+from typing import Callable, Optional
 
 from .database import is_messaged, record_message
 
@@ -15,6 +15,11 @@ class InstagramEngine:
     def __init__(self):
         self.client = Client()
         self.delay_range = (5, 10) # Seconds between actions to prevent bans
+        
+        # Enable proxy if configured via environment variable
+        proxy_url = os.getenv("PROXY_URL")
+        if proxy_url:
+            self.client.set_proxy(proxy_url)
     
     def _delay(self):
         """Sleep a random amount of time to simulate human behavior."""
