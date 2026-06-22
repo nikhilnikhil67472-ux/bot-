@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram LeadGen Cloud</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="glass-container">
+        <header>
+            <h1>LeadGen Cloud 🚀</h1>
+            <p>Automated Instagram Outreach</p>
+        </header>
+
+        <div class="dashboard">
+            <div class="panel form-panel">
+                <h2>Campaign Setup</h2>
+                <form id="campaignForm">
+                    <div class="input-group">
+                        <label for="username">Instagram Username</label>
+                        <input type="text" id="username" required placeholder="e.g. your_agency">
+                    </div>
+                    <div class="input-group">
+                        <label for="password">Instagram Password</label>
+                        <input type="password" id="password" required placeholder="••••••••">
+                    </div>
+                    <div class="input-group">
+                        <label for="keyword">Search Keyword</label>
+                        <input type="text" id="keyword" required placeholder="e.g. Interior Designer Delhi">
+                    </div>
+                    <div class="input-group">
+                        <label for="message">Pitch Message Template</label>
+                        <textarea id="message" rows="6" required placeholder="Hey {name}, loved your aesthetic..."></textarea>
+                        <small>Use {name} to insert the target's first name.</small>
+                    </div>
+                    <button type="submit" id="startBtn">Launch Campaign</button>
+                </form>
+            </div>
+
+            <div class="panel log-panel">
+                <h2>Live Activity Log <span class="pulse"></span></h2>
+                <div class="terminal" id="terminal">
+                    <div class="log-entry system">System initialized. Ready to launch.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
