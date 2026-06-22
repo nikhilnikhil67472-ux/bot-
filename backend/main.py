@@ -4,7 +4,7 @@ from pydantic import BaseModel
 import asyncio
 from typing import List
 
-from .instagram_engine import InstagramEngine
+from .instagram_engine import InstagramEngine, pending_otps
 
 app = FastAPI()
 
@@ -42,6 +42,10 @@ class CampaignRequest(BaseModel):
     password: str
     keyword: str
     message_template: str
+
+class OTPRequest(BaseModel):
+    username: str
+    code: str
 
 async def log_broadcaster(msg: str):
     print(f"LOG: {msg}")
@@ -106,9 +110,16 @@ def campaign_task(req: CampaignRequest, loop: asyncio.AbstractEventLoop):
 async def create_campaign(req: CampaignRequest, background_tasks: BackgroundTasks):
     # Pass the current event loop to the background task so it can broadcast
     loop = asyncio.get_running_loop()
+    # Also pass the pending_otps ref
     background_tasks.add_task(campaign_task, req, loop)
     return {"status": "success", "message": "Campaign started in background"}
 
+@app.post("/api/submit-otp")
+async def submit_otp(req: OTPRequest):
+    pending_otps[req.username] = req.code
+    # Broadcast to clear the frontend log state a bit
+    await manager.broadcast(f"OTP '{req.code}' received by server. Resuming login...")
+    return {"status": "success"}
 
 @app.websocket("/ws/logs")
 async def websocket_endpoint(websocket: WebSocket):

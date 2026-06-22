@@ -11,9 +11,13 @@ from .database import is_messaged, record_message
 # We store session cookies to avoid repeated logins
 SESSION_FILE = "session.json"
 
+# Global state to store OTPs submitted from the frontend
+pending_otps = {}
+
 class InstagramEngine:
     def __init__(self):
         self.client = Client()
+        self.client.challenge_code_handler = self.challenge_code_handler
         self.delay_range = (5, 10) # Seconds between actions to prevent bans
         
         # Enable proxy if configured via environment variable
@@ -25,7 +29,34 @@ class InstagramEngine:
         """Sleep a random amount of time to simulate human behavior."""
         time.sleep(random.uniform(self.delay_range[0], self.delay_range[1]))
         
+    def challenge_code_handler(self, username, choice):
+        """Called by instagrapi when a challenge code is required."""
+        # Reset the pending OTP for this user
+        pending_otps[username] = None
+        
+        # We need a way to log this. Since this is an internal callback, 
+        # we assume the global logger exists or we just rely on the frontend 
+        # triggering the modal based on a specific print string that is captured.
+        # Actually, since we don't have the logger object here easily, we'll
+        # just print and hope our main thread handles it.
+        # Wait, we can store the logger in self during run_campaign.
+        if hasattr(self, 'current_logger'):
+            self.current_logger(f"[ACTION_REQUIRED] OTP for {username}")
+        else:
+            print(f"[ACTION_REQUIRED] OTP for {username}")
+            
+        print(f"Waiting for OTP for user {username}...")
+        
+        # Wait until the OTP is submitted via the API
+        while pending_otps.get(username) is None:
+            time.sleep(2)
+            
+        code = pending_otps.get(username)
+        print(f"Received OTP {code} for user {username}, proceeding...")
+        return code
+
     def login(self, username, password, log_callback: Callable):
+        self.current_logger = log_callback
         log_callback(f"Attempting to login as {username}...")
         
         # Try loading session
